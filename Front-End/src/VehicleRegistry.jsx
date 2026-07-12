@@ -4,187 +4,349 @@ import { Plus, Edit, Trash2, Search, Truck } from "lucide-react";
 
 export default function VehicleRegistry() {
 
-  const [vehicles, setVehicles] = useState([]);
+    const [vehicles, setVehicles] = useState([]);
 
-  useEffect(() => {
-    loadVehicles();
-  }, []);
+    const [vehicle, setVehicle] = useState({
+        vehicleNumber: "",
+        vehicleType: "TRUCK",
+        brand: "",
+        model: "",
+        manufacturingYear: "",
+        capacity: "",
+        currentMileage: "",
+        currentLocation: "",
+        lastServiceDate: "",
+        status: "AVAILABLE"
+    });
 
-  const loadVehicles = async () => {
-    try {
-      const response = await axios.get("http://localhost:8080/api/vehicles");
-      setVehicles(response.data);
-    } catch (error) {
-      console.error("Error loading vehicles:", error);
-    }
-  };
+    useEffect(() => {
+        loadVehicles();
+    }, []);
 
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case "AVAILABLE":
-        return (
-          <span className="px-2.5 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
-            Available
-          </span>
-        );
+    const loadVehicles = async () => {
 
-      case "ON_TRIP":
-        return (
-          <span className="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
-            On Trip
-          </span>
-        );
+        try {
 
-      case "UNDER_MAINTENANCE":
-        return (
-          <span className="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-semibold">
-            Maintenance
-          </span>
-        );
+            const response = await axios.get(
+                "http://localhost:8080/api/vehicles"
+            );
 
-      case "OUT_OF_SERVICE":
-        return (
-          <span className="px-2.5 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-semibold">
-            Out Of Service
-          </span>
-        );
+            setVehicles(response.data);
 
-      default:
-        return (
-          <span className="px-2.5 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-semibold">
-            {status}
-          </span>
-        );
-    }
-  };
+        } catch (error) {
+            console.error(error);
+        }
 
-  return (
-    <div className="space-y-6">
+    };
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Vehicle Registry
-          </h1>
+    const saveVehicle = async () => {
 
-          <p className="text-sm text-gray-500">
-            Manage your fleet assets, capacities and current statuses.
-          </p>
-        </div>
+        try {
 
-        <button className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-          <Plus className="h-4 w-4" />
-          Register Vehicle
-        </button>
-      </div>
+            await axios.post(
+                "http://localhost:8080/api/vehicles",
+                vehicle
+            );
 
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            alert("Vehicle Registered Successfully");
 
-        <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+            loadVehicles();
 
-          <div className="relative w-64">
-            <Search className="h-4 w-4 absolute left-3 top-2.5 text-gray-400" />
+            setVehicle({
+                vehicleNumber: "",
+                vehicleType: "TRUCK",
+                brand: "",
+                model: "",
+                manufacturingYear: "",
+                capacity: "",
+                currentMileage: "",
+                currentLocation: "",
+                lastServiceDate: "",
+                status: "AVAILABLE"
+            });
 
-            <input
-              type="text"
-              placeholder="Search vehicles..."
-              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg"
-            />
-          </div>
+        } catch (error) {
 
-        </div>
+            console.error(error);
 
-        <div className="overflow-x-auto">
+            alert("Unable to register vehicle");
 
-          <table className="min-w-full divide-y divide-gray-200">
+        }
 
-            <thead>
+    };
 
-              <tr className="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+    const getStatusBadge = (status) => {
 
-                <th className="px-6 py-4">Vehicle</th>
-                <th className="px-6 py-4">Vehicle Number</th>
-                <th className="px-6 py-4">Capacity</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+        switch (status) {
 
-              </tr>
+            case "AVAILABLE":
+                return (
+                    <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full">
+                        Available
+                    </span>
+                );
 
-            </thead>
+            case "ON_TRIP":
+                return (
+                    <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                        On Trip
+                    </span>
+                );
 
-            <tbody className="divide-y divide-gray-100">
+            case "UNDER_MAINTENANCE":
+                return (
+                    <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full">
+                        Maintenance
+                    </span>
+                );
 
-              {vehicles.map((vehicle) => (
+            case "OUT_OF_SERVICE":
+                return (
+                    <span className="px-2 py-1 bg-red-100 text-red-700 rounded-full">
+                        Out Of Service
+                    </span>
+                );
 
-                <tr
-                  key={vehicle.id}
-                  className="hover:bg-gray-50"
+            default:
+                return status;
+
+        }
+
+    };
+
+    return (
+
+        <div className="space-y-6">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+
+                <h2 className="text-xl font-bold mb-4">
+                    Register Vehicle
+                </h2>
+
+                <div className="grid grid-cols-2 gap-4">
+
+                    <input
+                        className="border rounded-lg p-2"
+                        placeholder="Vehicle Number (TS09CD5678)"
+                        value={vehicle.vehicleNumber}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, vehicleNumber: e.target.value.toUpperCase() })
+                        }
+                    />
+
+                    <select
+                        className="border rounded-lg p-2"
+                        value={vehicle.vehicleType}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, vehicleType: e.target.value })
+                        }
+                    >
+                        <option value="TRUCK">TRUCK</option>
+                        <option value="MINI_TRUCK">MINI_TRUCK</option>
+                        <option value="VAN">VAN</option>
+                        <option value="BUS">BUS</option>
+                    </select>
+
+                    <input
+                        className="border rounded-lg p-2"
+                        placeholder="Brand"
+                        value={vehicle.brand}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, brand: e.target.value })
+                        }
+                    />
+
+                    <input
+                        className="border rounded-lg p-2"
+                        placeholder="Model"
+                        value={vehicle.model}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, model: e.target.value })
+                        }
+                    />
+
+                    <input
+                        type="number"
+                        className="border rounded-lg p-2"
+                        placeholder="Manufacturing Year"
+                        value={vehicle.manufacturingYear}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, manufacturingYear: e.target.value })
+                        }
+                    />
+
+                    <input
+                        type="number"
+                        className="border rounded-lg p-2"
+                        placeholder="Capacity"
+                        value={vehicle.capacity}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, capacity: e.target.value })
+                        }
+                    />
+
+                    <input
+                        type="number"
+                        className="border rounded-lg p-2"
+                        placeholder="Current Mileage"
+                        value={vehicle.currentMileage}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, currentMileage: e.target.value })
+                        }
+                    />
+
+                    <input
+                        className="border rounded-lg p-2"
+                        placeholder="Current Location"
+                        value={vehicle.currentLocation}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, currentLocation: e.target.value })
+                        }
+                    />
+
+                    <input
+                        type="date"
+                        className="border rounded-lg p-2"
+                        value={vehicle.lastServiceDate}
+                        onChange={(e) =>
+                            setVehicle({ ...vehicle, lastServiceDate: e.target.value })
+                        }
+                    />
+
+                </div>
+
+                <button
+                    onClick={saveVehicle}
+                    className="mt-5 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg flex items-center gap-2"
                 >
+                    <Plus size={18} />
+                    Register Vehicle
+                </button>
 
-                  <td className="px-6 py-4">
+            </div>
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
 
-                    <div className="flex items-center gap-3">
+                <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
 
-                      <div className="p-2 bg-indigo-50 rounded-lg">
-                        <Truck className="h-5 w-5 text-indigo-600" />
-                      </div>
+                    <div className="relative w-64">
 
-                      <div>
+                        <Search className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
 
-                        <div className="font-bold">
-                          {vehicle.brand} {vehicle.model}
-                        </div>
-
-                        <div className="text-xs text-gray-500">
-                          {vehicle.vehicleType}
-                        </div>
-
-                      </div>
+                        <input
+                            type="text"
+                            placeholder="Search vehicles..."
+                            className="w-full pl-9 pr-4 py-2 border rounded-lg"
+                        />
 
                     </div>
 
-                  </td>
+                </div>
 
-                  <td className="px-6 py-4 font-mono">
-                    {vehicle.vehicleNumber}
-                  </td>
+                <div className="overflow-x-auto">
 
-                  <td className="px-6 py-4">
-                    {vehicle.capacity}
-                  </td>
+                    <table className="min-w-full divide-y divide-gray-200">
 
-                  <td className="px-6 py-4">
-                    {getStatusBadge(vehicle.status)}
-                  </td>
+                        <thead className="bg-gray-50">
 
-                  <td className="px-6 py-4">
+                            <tr>
 
-                    <div className="flex justify-end gap-2">
+                                <th className="px-6 py-4 text-left">Vehicle</th>
 
-                      <button className="p-1.5 text-gray-400 hover:text-indigo-600">
-                        <Edit className="h-4 w-4" />
-                      </button>
+                                <th className="px-6 py-4 text-left">Vehicle Number</th>
 
-                      <button className="p-1.5 text-gray-400 hover:text-red-600">
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                                <th className="px-6 py-4 text-left">Capacity</th>
 
-                    </div>
+                                <th className="px-6 py-4 text-left">Status</th>
 
-                  </td>
+                                <th className="px-6 py-4 text-right">Actions</th>
 
-                </tr>
+                            </tr>
 
-              ))}
+                        </thead>
 
-            </tbody>
+                        <tbody className="divide-y divide-gray-100">
 
-          </table>
+                            {vehicles.map((vehicle) => (
 
-        </div>
+                                <tr key={vehicle.id}>
 
-      </div>
+                                    <td className="px-6 py-4">
 
-    </div>
-  );
-}
+                                        <div className="flex items-center gap-3">
+
+                                            <div className="bg-indigo-50 rounded-lg p-2">
+
+                                                <Truck className="h-5 w-5 text-indigo-600"/>
+
+                                            </div>
+
+                                            <div>
+
+                                                <div className="font-bold">
+
+                                                    {vehicle.brand} {vehicle.model}
+
+                                                </div>
+
+                                                <div className="text-sm text-gray-500">
+
+                                                    {vehicle.vehicleType}
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td className="px-6 py-4 font-mono">
+
+                                        {vehicle.vehicleNumber}
+
+                                    </td>
+
+                                    <td className="px-6 py-4">
+
+                                        {vehicle.capacity}
+
+                                    </td>
+
+                                    <td className="px-6 py-4">
+
+                                        {getStatusBadge(vehicle.status)}
+
+                                    </td>
+
+                                    <td className="px-6 py-4 text-right">
+
+                                        <button className="mr-2 text-blue-600">
+
+                                            <Edit size={18}/>
+
+                                        </button>
+
+                                        <button className="text-red-600">
+
+                                            <Trash2 size={18}/>
+
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+
+                            ))}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            </div>
+
+            );
+            }

@@ -4,6 +4,9 @@ import Layout from './Layout';
 import Dashboard from './Dashboard';
 import VehicleRegistry from './VehicleRegistry';
 import Login from './Login'; // <-- Imports our new login page
+import DriverManagement from "./DriverManagement";
+import TripManagement from "./TripManagement";
+import MaintenanceLog from "./MaintenanceLog";
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -29,11 +32,11 @@ export default function App() {
       case 'vehicles':
         return <VehicleRegistry />;
       case 'drivers':
-        return <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100">Driver Management View Placeholder</div>;
+          return <DriverManagement />;
       case 'trips':
-        return <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100">Trip Management Module Placeholder</div>;
+          return <TripManagement />;
       case 'maintenance':
-        return <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100">Maintenance Records View Placeholder</div>;
+          return <MaintenanceLog />;
       case 'fuel':
         return <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100">Fuel Logging Interface Placeholder</div>;
       case 'expenses':
